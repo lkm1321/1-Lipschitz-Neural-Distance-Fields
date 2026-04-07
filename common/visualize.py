@@ -49,11 +49,10 @@ def render_sdf_2d(render_path, contour_path, gradient_path, model, domain : M.ge
         res (int, optional): Image resolution. Defaults to 800.
         batch_size (int, optional): Size of forward batches. Defaults to 1000.        
     """
-    assert domain.dim == 2
 
-    X = np.linspace(domain.mini[0], domain.maxi[0], res)
-    resY = round(res * domain.span[1]/domain.span[0])
-    Y = np.linspace(domain.mini[1], domain.maxi[1], resY)
+    X = np.linspace(domain.left, domain.right, res)
+    resY = round(res * domain.height/domain.width)
+    Y = np.linspace(domain.bottom, domain.top, resY)
 
     pts = np.hstack((np.meshgrid(X,Y))).swapaxes(0,1).reshape(2,-1).T
     if gradient_path is not None:

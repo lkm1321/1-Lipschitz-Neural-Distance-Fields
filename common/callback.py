@@ -143,4 +143,4 @@ class UpdateHkrRegulCB(Callback):
         epoch = trainer.metrics["epoch"]
         if epoch in self.when:
             trainer.config.loss_regul = self.when[epoch]
-            trainer.log("Updated loss regul weight to", self.when[epoch])
+            # trainer.log("Updated loss regul weight to", self.when[epoch])

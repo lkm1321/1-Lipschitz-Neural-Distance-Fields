@@ -111,27 +111,28 @@ if __name__ == "__main__":
     print("PARAMETERS:", count_parameters(model))
 
     #### Export point cloud for visualization ####
-    if config.signed:
-        pc = point_cloud_from_arrays(
-            (X_train_in.detach().cpu(), -1.),
-            (X_train_out.detach().cpu(), 1.)
-        )
-    else:
-        pc = point_cloud_from_arrays(
-            (X_train_on.detach().cpu(), -1.),
-            (X_train_out.detach().cpu(), 1.)
-        )
-    M.mesh.save(pc, os.path.join(config.output_folder, f"pc_0.geogram_ascii"))
+    #if config.signed:
+    #    pc = point_cloud_from_arrays(
+    #        (X_train_in.detach().cpu(), -1.),
+    #        (X_train_out.detach().cpu(), 1.)
+    #    )
+    #else:
+    #    pc = point_cloud_from_arrays(
+    #        (X_train_on.detach().cpu(), -1.),
+    #        (X_train_out.detach().cpu(), 1.)
+    #    )
+    #M.mesh.save(pc, os.path.join(config.output_folder, f"pc_0.geogram_ascii"))
 
     #### Building and calling the trainer ####
     callbacks = []
     callbacks.append(LoggerCB(os.path.join(config.output_folder, "log.csv")))
     if config.checkpoint_freq>0:
         callbacks.append(CheckpointCB([x for x in range(0, config.n_epochs, config.checkpoint_freq) if x>0]))
-        plot_domain = get_BB(X_train_on if args.unsigned else X_train_in, DIM, pad=0.5)  
+        plot_domain = M.geometry.BB2D(-1., -1., 1., 1.)
+        #plot_domain = get_BB(X_train_on if args.unsigned else X_train_in, DIM, pad=0.5)  
         if DIM==2:
             callbacks.append(Render2DCB(config.output_folder, config.checkpoint_freq, plot_domain, res=500))
-        else:
+        elif DIM==3:
             callbacks.append(MarchingCubeCB(config.output_folder, config.checkpoint_freq, plot_domain, res=100, iso=0))
     callbacks.append(UpdateHkrRegulCB({1 : 1., 5 : 10., 10: 100., 30: config.loss_regul}))
     # callbacks.append(UpdateHkrRegulCB({1 : config.loss_regul}))
